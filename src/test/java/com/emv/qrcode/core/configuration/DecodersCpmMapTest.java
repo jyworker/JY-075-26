@@ -73,47 +73,10 @@ class DecodersCpmMapTest {
   }
 
   @Test
-  void testReplaceDecoderUpdatesExistingEntry() {
-    final Class<?> tagClass = BERTLBinary.class;
-    final Class<? extends DecoderCpm<?>> originalDecoder = DecodersCpmMap.getDecoder(tagClass);
-    final Class<? extends DecoderCpm<?>> newDecoder = BERTLAlphanumericDecoder.class;
-
-    DecodersCpmMap.replaceDecoder(tagClass, newDecoder);
-
-    assertThat(DecodersCpmMap.getDecoder(tagClass), equalTo(newDecoder));
-
-    // Revert
-    DecodersCpmMap.replaceDecoder(tagClass, originalDecoder);
-  }
-
-  @Test
-  void testReplaceDecoderDoesNothingForNonExistentTagClass() {
-    final Class<?> tagClass = String.class;
-    DecodersCpmMap.replaceDecoder(tagClass, BERTLBinaryDecoder.class);
-    assertThat(DecodersCpmMap.getDecoder(tagClass), is(nullValue()));
-  }
-
-  @Test
-  void testPutDecoderAddsNewEntry() {
-    final Class<?> tagClass = String.class;
-    final Class<? extends DecoderCpm<?>> decoderClass = BERTLBinaryDecoder.class;
-
-    DecodersCpmMap.putDecoder(tagClass, decoderClass);
-
-    assertThat(DecodersCpmMap.getDecoder(tagClass), equalTo(decoderClass));
-  }
-
-  @Test
-  void testPutDecoderReplacesExistingEntry() {
-    final Class<?> tagClass = BERTLBinary.class;
-    final Class<? extends DecoderCpm<?>> originalDecoder = DecodersCpmMap.getDecoder(tagClass);
-    final Class<? extends DecoderCpm<?>> newDecoder = BERTLAlphanumericDecoder.class;
-
-    DecodersCpmMap.putDecoder(tagClass, newDecoder);
-
-    assertThat(DecodersCpmMap.getDecoder(tagClass), equalTo(newDecoder));
-
-    // Revert
-    DecodersCpmMap.putDecoder(tagClass, originalDecoder);
+  void testMapIsImmutableAfterInitialization() {
+    final Map<Class<?>, Class<? extends DecoderCpm<?>>> config = DecodersCpmMap.getConfiguration();
+    catchThrowableOfType(UnsupportedOperationException.class, () -> config.put(BERTLBinary.class, BERTLAlphanumericDecoder.class));
+    catchThrowableOfType(UnsupportedOperationException.class, () -> config.remove(BERTLBinary.class));
+    catchThrowableOfType(UnsupportedOperationException.class, () -> config.clear());
   }
 }

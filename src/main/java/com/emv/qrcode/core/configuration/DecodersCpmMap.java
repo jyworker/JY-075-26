@@ -17,8 +17,8 @@
 package com.emv.qrcode.core.configuration;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import com.emv.qrcode.core.model.cpm.BERTLAlphanumeric;
 import com.emv.qrcode.core.model.cpm.BERTLBinary;
@@ -55,19 +55,21 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DecodersCpmMap {
 
-  private static final Map<Class<?>, Class<? extends DecoderCpm<?>>> MAP_DECODERS = new ConcurrentHashMap<>();
+  private static final Map<Class<?>, Class<? extends DecoderCpm<?>>> MAP_DECODERS;
 
   static {
-    MAP_DECODERS.put(BERTLBinary.class, BERTLBinaryDecoder.class);
-    MAP_DECODERS.put(BERTLAlphanumeric.class, BERTLAlphanumericDecoder.class);
-    MAP_DECODERS.put(BERTLCompressedNumeric.class, BERTLCompressedNumericDecoder.class);
-    MAP_DECODERS.put(BERTLNumeric.class, BERTLNumericDecoder.class);
-    MAP_DECODERS.put(ApplicationSpecificTransparentTemplate.class, ApplicationSpecificTransparentTemplateDecoder.class);
-    MAP_DECODERS.put(ApplicationTemplate.class, ApplicationTemplateDecoder.class);
-    MAP_DECODERS.put(CommonDataTemplate.class, CommonDataTemplateDecoder.class);
-    MAP_DECODERS.put(CommonDataTransparentTemplate.class, CommonDataTransparentTemplateDecoder.class);
-    MAP_DECODERS.put(ConsumerPresentedMode.class, ConsumerPresentedModeDecoder.class);
-    MAP_DECODERS.put(PayloadFormatIndicator.class, PayloadFormatIndicatorDecoder.class);
+    final Map<Class<?>, Class<? extends DecoderCpm<?>>> decoders = new HashMap<>();
+    decoders.put(BERTLBinary.class, BERTLBinaryDecoder.class);
+    decoders.put(BERTLAlphanumeric.class, BERTLAlphanumericDecoder.class);
+    decoders.put(BERTLCompressedNumeric.class, BERTLCompressedNumericDecoder.class);
+    decoders.put(BERTLNumeric.class, BERTLNumericDecoder.class);
+    decoders.put(ApplicationSpecificTransparentTemplate.class, ApplicationSpecificTransparentTemplateDecoder.class);
+    decoders.put(ApplicationTemplate.class, ApplicationTemplateDecoder.class);
+    decoders.put(CommonDataTemplate.class, CommonDataTemplateDecoder.class);
+    decoders.put(CommonDataTransparentTemplate.class, CommonDataTransparentTemplateDecoder.class);
+    decoders.put(ConsumerPresentedMode.class, ConsumerPresentedModeDecoder.class);
+    decoders.put(PayloadFormatIndicator.class, PayloadFormatIndicatorDecoder.class);
+    MAP_DECODERS = Collections.unmodifiableMap(decoders);
   }
 
   /**
@@ -75,28 +77,7 @@ public final class DecodersCpmMap {
    * @return an unmodifiable map of model classes to their corresponding decoder classes
    */
   public static Map<Class<?>, Class<? extends DecoderCpm<?>>> getConfiguration() {
-    return Collections.unmodifiableMap(MAP_DECODERS);
-  }
-
-  /**
-   * Replaces the decoder class for the specified model class if it is already registered.
-   * @param tagClass the model class whose decoder is to be replaced
-   * @param decoderClass the new decoder class to associate with the model class
-   */
-  public static void replaceDecoder(final Class<?> tagClass, final Class<? extends DecoderCpm<?>> decoderClass) {
-    if (MAP_DECODERS.containsKey(tagClass)) {
-      MAP_DECODERS.replace(tagClass, decoderClass);
-    }
-  }
-
-  /**
-   * Registers the specified decoder class for the given model class.
-   * If the model class is not yet registered, it will be added; otherwise, its decoder will be replaced.
-   * @param tagClass the model class to associate with the decoder
-   * @param decoderClass the decoder class to register
-   */
-  public static void putDecoder(final Class<?> tagClass, final Class<? extends DecoderCpm<?>> decoderClass) {
-    MAP_DECODERS.put(tagClass, decoderClass);
+    return MAP_DECODERS;
   }
 
   /**
